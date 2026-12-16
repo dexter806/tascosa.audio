@@ -220,7 +220,7 @@ export default function ShowSpecial() {
 
                 <div className="relative">
                   <div className="aspect-[4/3] rounded-3xl border border-neutral-800 bg-neutral-900 shadow-xl overflow-hidden">
-                    <img src="/TA Logo.jpg" alt="DJ setup and event lighting at an Amarillo wedding — Tascosa Audio" className="h-full w-full object-cover" fetchpriority="high" />
+                    <img src="/TA Logo.png" alt="DJ setup and event lighting at an Amarillo wedding — Tascosa Audio" className="h-full w-full object-cover" fetchpriority="high" />
                   </div>
                   {!expired && (
                     <div className="absolute bottom-3 right-3 sm:-bottom-6 sm:-right-6 rounded-3xl bg-neutral-900/90 border border-neutral-800 backdrop-blur p-4 shadow-xl max-w-[260px]">
