@@ -169,7 +169,7 @@ export default function ShowSpecial() {
         <header className="sticky top-0 z-50 backdrop-blur-md border-b border-neutral-800/60 bg-neutral-950/80">
           <div className="mx-auto max-w-5xl px-4 sm:px-6 flex h-16 items-center justify-between">
             <a href="https://www.tascosaaudio.com" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-              <img src="https://yiyxbvazhfyttauhjmst.supabase.co/storage/v1/object/public/site-images/W451%20(1).jpg" alt="Tascosa Audio Logo" className="h-9 w-auto object-contain" />
+              <img src="/TA Logo.png" alt="Tascosa Audio Logo" className="h-9 w-auto object-contain" />
               <span className="text-lg font-bold tracking-wide">Tascosa Audio</span>
             </a>
             <a href="#request" className="rounded-xl px-4 py-2 bg-tascosa-orange text-black text-sm font-bold hover:brightness-110 transition-all">
@@ -220,7 +220,7 @@ export default function ShowSpecial() {
 
                 <div className="relative">
                   <div className="aspect-[4/3] rounded-3xl border border-neutral-800 bg-neutral-900 shadow-xl overflow-hidden">
-                    <img src="/TA Logo.png" alt="DJ setup and event lighting at an Amarillo wedding — Tascosa Audio" className="h-full w-full object-cover" fetchpriority="high" />
+                    <img src="https://yiyxbvazhfyttauhjmst.supabase.co/storage/v1/object/public/site-images/W451%20(1).jpg" alt="DJ setup and event lighting at an Amarillo wedding — Tascosa Audio" className="h-full w-full object-cover" fetchpriority="high" />
                   </div>
                   {!expired && (
                     <div className="absolute bottom-3 right-3 sm:-bottom-6 sm:-right-6 rounded-3xl bg-neutral-900/90 border border-neutral-800 backdrop-blur p-4 shadow-xl max-w-[260px]">
