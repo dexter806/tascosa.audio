@@ -183,28 +183,52 @@ export default function ShowSpecial() {
           {/* ── HERO ────────────────────────────────────────────────── */}
           <section className="relative isolate overflow-hidden">
             <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(255,255,255,0.06),transparent_60%)]" />
-            <div className="mx-auto max-w-5xl px-4 sm:px-6 pt-14 pb-10 md:pt-20 md:pb-14">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-tascosa-orange mb-4">
-                {expired ? "Wedding DJ · Amarillo, TX" : "Open house & bridal show special"}
-              </p>
-              <h1 className="text-4xl md:text-6xl font-extrabold leading-tight">
-                Wedding DJ for{" "}
-                <span className="text-tascosa-orange">{expired ? REGULAR_PRICE : SHOW_PRICE}</span>
-              </h1>
-              <p className="mt-5 text-neutral-300 text-lg max-w-xl">
-                {expired
-                  ? "Up to 6 hours of MC and DJ service, with ceremony and reception music, wireless mics, and dance lighting."
-                  : `Up to 6 hours of MC and DJ service, from ceremony to last dance. Regularly ${REGULAR_PRICE}. Book by ${DEADLINE_LABEL} to get the show price.`}
-              </p>
-              <div className="mt-8 flex gap-3 flex-wrap">
-                <a href="#request" className="rounded-2xl px-6 py-3 bg-tascosa-orange text-black font-semibold shadow hover:brightness-110 transition-all">
-                  Check my date
-                </a>
-                <a href={smsHref} className="rounded-2xl px-6 py-3 border border-neutral-700 hover:border-tascosa-orange hover:text-tascosa-orange transition-colors flex items-center gap-2">
-                  <IconSMS /> Text {PHONE_DISPLAY}
-                </a>
+            <div className="mx-auto max-w-5xl px-4 sm:px-6 pt-12 pb-12 md:pt-20 md:pb-20">
+              <div className="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-tascosa-orange mb-4">
+                    Tascosa Audio · Amarillo, TX
+                  </p>
+                  <h1 className="text-4xl md:text-5xl font-extrabold leading-tight">
+                    Thank you for letting us be part of <span className="text-tascosa-orange">your day.</span>
+                  </h1>
+                  <div className="mt-5 text-neutral-300 text-lg max-w-prose space-y-4">
+                    <p>
+                      We are a local, owner-operated team born and raised in Amarillo. For over ten years we have
+                      made sure events sound right and the dance floor stays full.
+                    </p>
+                    {!expired && (
+                      <p>You stopped by to meet us, so we put together a wedding special just for you.</p>
+                    )}
+                  </div>
+                  {!expired && (
+                    <a href="#pricing" className="mt-6 inline-flex items-center gap-2 text-tascosa-orange font-semibold hover:underline">
+                      See your show price below
+                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                    </a>
+                  )}
+                  <div className="mt-8 flex gap-3 flex-wrap">
+                    <a href="#request" className="rounded-2xl px-6 py-3 bg-tascosa-orange text-black font-semibold shadow hover:brightness-110 transition-all">
+                      Check my date
+                    </a>
+                    <a href={smsHref} className="rounded-2xl px-6 py-3 border border-neutral-700 hover:border-tascosa-orange hover:text-tascosa-orange transition-colors flex items-center gap-2">
+                      <IconSMS /> Text {PHONE_DISPLAY}
+                    </a>
+                  </div>
+                  <p className="mt-5 text-sm text-neutral-400">CRAS graduate · 10+ years of experience · Replies within 24 hours</p>
+                </div>
+
+                <div className="relative">
+                  <div className="aspect-[4/3] rounded-3xl border border-neutral-800 bg-neutral-900 shadow-xl overflow-hidden">
+                    <img src="/tascosa-hero.jpg" alt="DJ setup and event lighting at an Amarillo wedding — Tascosa Audio" className="h-full w-full object-cover" fetchpriority="high" />
+                  </div>
+                  {!expired && (
+                    <div className="absolute bottom-3 right-3 sm:-bottom-6 sm:-right-6 rounded-3xl bg-neutral-900/90 border border-neutral-800 backdrop-blur p-4 shadow-xl max-w-[260px]">
+                      <p className="text-sm">A special just for you. Scroll down for your show price.</p>
+                    </div>
+                  )}
+                </div>
               </div>
-              <p className="mt-5 text-sm text-neutral-400">Owner-operated · 10+ years of experience · Replies within 24 hours</p>
             </div>
           </section>
 
