@@ -162,7 +162,7 @@ export default function ShowSpecial() {
 
         {/* Background watermark logo, same as the main site */}
         <div className="fixed left-0 top-0 h-full w-96 flex items-center justify-start pointer-events-none z-0 select-none" aria-hidden="true">
-          <img src="/TA Logo.png" alt="" className="w-96 opacity-[0.08]" style={{ userSelect: "none" }} />
+          <img src="https://yiyxbvazhfyttauhjmst.supabase.co/storage/v1/object/public/site-images/W451%20(1).jpg" alt="" className="w-96 opacity-[0.08]" style={{ userSelect: "none" }} />
         </div>
 
         {/* ── HEADER ──────────────────────────────────────────────────── */}
