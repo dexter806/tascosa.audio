@@ -162,14 +162,14 @@ export default function ShowSpecial() {
 
         {/* Background watermark logo, same as the main site */}
         <div className="fixed left-0 top-0 h-full w-96 flex items-center justify-start pointer-events-none z-0 select-none" aria-hidden="true">
-          <img src="https://yiyxbvazhfyttauhjmst.supabase.co/storage/v1/object/public/site-images/W451%20(1).jpg" alt="" className="w-96 opacity-[0.08]" style={{ userSelect: "none" }} />
+          <img src="/TA Logo.png" alt="" className="w-96 opacity-[0.08]" style={{ userSelect: "none" }} />
         </div>
 
         {/* ── HEADER ──────────────────────────────────────────────────── */}
         <header className="sticky top-0 z-50 backdrop-blur-md border-b border-neutral-800/60 bg-neutral-950/80">
           <div className="mx-auto max-w-5xl px-4 sm:px-6 flex h-16 items-center justify-between">
             <a href="https://www.tascosaaudio.com" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-              <img src="/TA Logo.png" alt="Tascosa Audio Logo" className="h-9 w-auto object-contain" />
+              <img src="https://yiyxbvazhfyttauhjmst.supabase.co/storage/v1/object/public/site-images/W451%20(1).jpg" alt="Tascosa Audio Logo" className="h-9 w-auto object-contain" />
               <span className="text-lg font-bold tracking-wide">Tascosa Audio</span>
             </a>
             <a href="#request" className="rounded-xl px-4 py-2 bg-tascosa-orange text-black text-sm font-bold hover:brightness-110 transition-all">
