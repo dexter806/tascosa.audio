@@ -380,6 +380,7 @@ export default function AdminDashboard() {
     if (filter === 'planner_pending') matchFilter = !c.planner_completed
     else if (filter === 'unassigned') matchFilter = !c.assigned_to
     else if (filter === 'balance_due') matchFilter = (c.balance_due || 0) > 0
+    else if (filter === 'rehearsal') matchFilter = c.rehearsal_status === 'requested' || (c.rehearsal_status === 'confirmed' && !c.rehearsal_paid)
     else if (filter === 'all_inclusive') matchFilter = c.package === 'All-Inclusive Partner'
     else if (filter === 'full_service') matchFilter = c.package === 'Wedding Full Service'
     return matchSearch && matchFilter
@@ -429,6 +430,12 @@ export default function AdminDashboard() {
                 <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-tascosa-orange/10 text-tascosa-orange">
                   ${client.balance_due?.toFixed(0)} due
                 </span>
+              )}
+              {client.rehearsal_status === 'requested' && (
+                <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-yellow-400/20 text-yellow-300">🎤 Rehearsal?</span>
+              )}
+              {client.rehearsal_status === 'confirmed' && !client.rehearsal_paid && (
+                <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-tascosa-orange/10 text-tascosa-orange">🎤 Unpaid</span>
               )}
             </div>
           </div>
@@ -592,6 +599,7 @@ export default function AdminDashboard() {
                 { val: 'planner_pending', label: '⏳ Pending' },
                 { val: 'unassigned', label: 'Unassigned' },
                 { val: 'balance_due', label: 'Balance Due' },
+                { val: 'rehearsal', label: '🎤 Rehearsal' },
                 { val: 'all_inclusive', label: '★ All-Incl.' },
                 { val: 'full_service', label: 'Full Svc' },
               ].map(f => (
@@ -718,7 +726,7 @@ export default function AdminDashboard() {
                         className="flex-shrink-0 text-xs px-3 py-1.5 rounded-xl border border-emerald-900/60 text-emerald-500 hover:bg-emerald-400/10 hover:border-emerald-500/60 font-bold transition-all"
                       >
                         Restore
-      </button>
+                      </button>
                     </div>
                   ))}
                 </div>
