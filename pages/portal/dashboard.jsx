@@ -10,6 +10,10 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 )
 
+// Rehearsal settings. Keep these in step with pages/api/rehearsal.js
+const REHEARSAL_PRICE = 150
+const REHEARSAL_CUTOFF_DAYS = 14
+
 function daysUntil(dateStr) {
   if (!dateStr) return null
   const today = new Date()
@@ -26,6 +30,206 @@ function formatDate(dateStr) {
   return new Date(d).toLocaleDateString('en-US', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
   })
+}
+
+function formatTime(t) {
+  if (!t) return '—'
+  const [h, m] = String(t).split(':')
+  const d = new Date()
+  d.setHours(Number(h), Number(m), 0, 0)
+  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+}
+
+// ── 🎤 Rehearsal card ───────────────────────────────────────────────────────
+// States: not requested / requested / confirmed (payment due) / confirmed + paid / declined / closed
+function RehearsalCard({ client, days, onClientUpdate, getToken, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [form, setForm] = useState({ date: '', time: '', location: client?.venue || '', notes: '', agree: false })
+
+  const status = client?.rehearsal_status || 'none'
+  const paid = !!client?.rehearsal_paid
+  const price = Number(client?.rehearsal_price) || REHEARSAL_PRICE
+  const priceLabel = '$' + price.toLocaleString('en-US')
+  const closed = days !== null && days < REHEARSAL_CUTOFF_DAYS
+  const todayISO = new Date().toLocaleDateString('en-CA')
+  const weddingISO = client?.wedding_date ? String(client.wedding_date).slice(0, 10) : undefined
+
+  async function call(payload) {
+    const token = await getToken()
+    if (!token) throw new Error('Please sign in again.')
+    const res = await fetch('/api/rehearsal', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    })
+    const json = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(json.error || 'Something went wrong. Please call or text Andy at 806-670-7913.')
+    return json
+  }
+
+  async function submit(e) {
+    e.preventDefault()
+    setBusy(true); setError(''); setNotice('')
+    try {
+      const json = await call({ action: 'request', ...form })
+      onClientUpdate(json.client)
+      setOpen(false)
+      setNotice('Request sent! We will check our calendar and get back to you within 24 hours.')
+    } catch (err) {
+      setError(err.message)
+    }
+    setBusy(false)
+  }
+
+  async function cancel() {
+    const msg = status === 'requested'
+      ? 'Cancel your rehearsal request?'
+      : 'Cancel your rehearsal? Since it has not been paid, there is no charge.'
+    if (typeof window !== 'undefined' && !window.confirm(msg)) return
+    setBusy(true); setError(''); setNotice('')
+    try {
+      const json = await call({ action: 'cancel' })
+      onClientUpdate(json.client)
+      setNotice('Your rehearsal has been cancelled. You can add it back any time before the cutoff.')
+    } catch (err) {
+      setError(err.message)
+    }
+    setBusy(false)
+  }
+
+  function setField(name, value) { setForm((p) => ({ ...p, [name]: value })) }
+
+  const inputCls = 'w-full rounded-xl bg-neutral-950 border border-neutral-700 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-tascosa-orange transition-all [color-scheme:dark]'
+
+  const details = (
+    <div className="space-y-2 text-sm rounded-2xl bg-neutral-800/50 border border-neutral-800 p-4">
+      <div className="flex justify-between gap-4"><span className="text-neutral-400">Date</span><span className="text-white font-medium text-right">{formatDate(client?.rehearsal_date)}</span></div>
+      <div className="flex justify-between gap-4"><span className="text-neutral-400">Time</span><span className="text-white font-medium">{formatTime(client?.rehearsal_time)}</span></div>
+      <div className="flex justify-between gap-4"><span className="text-neutral-400">Location</span><span className="text-white font-medium text-right">{client?.rehearsal_location || '—'}</span></div>
+    </div>
+  )
+
+  let chip = null
+  if (paid) chip = { text: 'Paid', cls: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30' }
+  else if (status === 'confirmed') chip = { text: 'Payment due', cls: 'text-tascosa-orange bg-tascosa-orange/10 border-tascosa-orange/30' }
+  else if (status === 'requested') chip = { text: 'Pending', cls: 'text-yellow-400 bg-yellow-400/10 border-yellow-400/30' }
+  else if (status === 'declined') chip = { text: 'Time not available', cls: 'text-red-400 bg-red-400/10 border-red-400/30' }
+
+  return (
+    <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 space-y-4 md:col-span-2">
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="font-bold flex items-center gap-2">
+          <span className="h-4 w-1 bg-tascosa-orange rounded-full"></span>
+          🎤 Rehearsal
+        </h2>
+        {chip && <span className={`text-xs font-bold border rounded-full px-3 py-1 ${chip.cls}`}>{chip.text}</span>}
+      </div>
+
+      {notice && <p className="text-sm text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 rounded-xl px-4 py-3">{notice}</p>}
+      {error && <p className="text-sm text-red-400 bg-red-400/10 border border-red-400/20 rounded-xl px-4 py-3">{error}</p>}
+
+      {/* Paid */}
+      {paid && (
+        <>
+          <p className="text-neutral-300 text-sm leading-relaxed">Your rehearsal is booked and paid. We will see you there!</p>
+          {details}
+          <p className="text-xs text-neutral-500">Paid rehearsals cannot be cancelled online. To change the time, <a href="tel:8066707913" className="text-tascosa-orange hover:underline">call</a> or <a href="sms:+18066707913" className="text-tascosa-orange hover:underline">text Andy</a>.</p>
+        </>
+      )}
+
+      {/* Confirmed, not paid yet */}
+      {!paid && status === 'confirmed' && (
+        <>
+          <p className="text-neutral-300 text-sm leading-relaxed">We are confirmed for your rehearsal. The rehearsal fee is <span className="text-white font-semibold">{priceLabel}</span> and is due to lock it in. You can pay by card, Venmo, or Cash App. <a href="sms:+18066707913" className="text-tascosa-orange hover:underline">Text Andy</a> and we will get you set up.</p>
+          {details}
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={cancel} disabled={busy} className="rounded-2xl px-5 py-2.5 border border-neutral-700 hover:border-red-400 hover:text-red-400 text-sm font-semibold transition-all disabled:opacity-50">
+              {busy ? 'Working…' : 'Cancel rehearsal'}
+            </button>
+            <span className="text-xs text-neutral-500">You can cancel any time until it is paid.</span>
+          </div>
+        </>
+      )}
+
+      {/* Requested */}
+      {!paid && status === 'requested' && (
+        <>
+          <p className="text-neutral-300 text-sm leading-relaxed">Your request is in. We are checking our calendar and will reply within 24 hours. As a reminder, having us at your rehearsal is an additional <span className="text-white font-semibold">{priceLabel}</span>, added only once we confirm.</p>
+          {details}
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={cancel} disabled={busy} className="rounded-2xl px-5 py-2.5 border border-neutral-700 hover:border-red-400 hover:text-red-400 text-sm font-semibold transition-all disabled:opacity-50">
+              {busy ? 'Working…' : 'Cancel request'}
+            </button>
+          </div>
+        </>
+      )}
+
+      {/* Not requested, or declined */}
+      {!paid && (status === 'none' || status === 'declined') && (
+        <>
+          {status === 'declined' && (
+            <div className="text-sm rounded-xl bg-red-400/5 border border-red-400/20 px-4 py-3 text-neutral-300">
+              <p className="font-semibold text-white">We could not make that time.</p>
+              {client?.rehearsal_admin_note && <p className="mt-1">{client.rehearsal_admin_note}</p>}
+              {!closed && <p className="mt-1 text-neutral-400">You are welcome to send a new request below.</p>}
+            </div>
+          )}
+
+          {closed ? (
+            <p className="text-sm text-neutral-400 leading-relaxed">
+              Rehearsal requests close {REHEARSAL_CUTOFF_DAYS} days before your event. If you would still like us there, <a href="tel:8066707913" className="text-tascosa-orange hover:underline">call</a> or <a href="sms:+18066707913" className="text-tascosa-orange hover:underline">text Andy</a>.
+            </p>
+          ) : !open ? (
+            <>
+              <p className="text-neutral-400 text-sm leading-relaxed">
+                Want us at your rehearsal to run through the music, mics, and cues? It is an additional {priceLabel}. Send a request and we will check our calendar.
+              </p>
+              <button type="button" onClick={() => { setOpen(true); setError(''); setNotice('') }} className="rounded-2xl px-6 py-3 bg-tascosa-orange text-black font-black hover:brightness-110 active:scale-95 transition-all text-sm">
+                {status === 'declined' ? 'Request a different time →' : 'Add us to my rehearsal →'}
+              </button>
+            </>
+          ) : (
+            <form onSubmit={submit} className="space-y-4">
+              <div className="rounded-xl bg-yellow-400/10 border border-yellow-400/30 px-4 py-3 text-sm text-yellow-200 leading-relaxed">
+                <span className="font-bold">Heads up:</span> having us at your rehearsal is an <span className="font-bold">additional {priceLabel}</span> and is not part of your package. If we have your time open, we will confirm and the fee is added to your balance.
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="r-date" className="block text-sm font-medium text-neutral-300 mb-1.5 ml-1">Preferred date</label>
+                  <input id="r-date" type="date" required min={todayISO} max={weddingISO} value={form.date} onChange={(e) => setField('date', e.target.value)} className={inputCls} />
+                </div>
+                <div>
+                  <label htmlFor="r-time" className="block text-sm font-medium text-neutral-300 mb-1.5 ml-1">Start time</label>
+                  <input id="r-time" type="time" required value={form.time} onChange={(e) => setField('time', e.target.value)} className={inputCls} />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="r-loc" className="block text-sm font-medium text-neutral-300 mb-1.5 ml-1">Rehearsal location</label>
+                <input id="r-loc" type="text" required maxLength={200} value={form.location} onChange={(e) => setField('location', e.target.value)} placeholder="Venue name or address" className={inputCls} />
+              </div>
+              <div>
+                <label htmlFor="r-notes" className="block text-sm font-medium text-neutral-300 mb-1.5 ml-1">Notes <span className="text-neutral-500">(optional)</span></label>
+                <textarea id="r-notes" rows={3} maxLength={1000} value={form.notes} onChange={(e) => setField('notes', e.target.value)} placeholder="Anything we should know? Other times that work?" className={inputCls + ' resize-none'} />
+              </div>
+              <label className="flex items-start gap-3 text-sm text-neutral-300 cursor-pointer">
+                <input type="checkbox" required checked={form.agree} onChange={(e) => setField('agree', e.target.checked)} className="mt-1 h-4 w-4 accent-[#dc5f14]" />
+                <span>I understand rehearsal attendance is an additional {priceLabel}.</span>
+              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="submit" disabled={busy} className="rounded-2xl px-6 py-3 bg-tascosa-orange text-black font-black hover:brightness-110 active:scale-95 disabled:opacity-50 transition-all text-sm">
+                  {busy ? 'Sending…' : 'Send rehearsal request'}
+                </button>
+                <button type="button" onClick={() => setOpen(false)} className="text-sm text-neutral-400 hover:text-white transition-colors">Never mind</button>
+              </div>
+            </form>
+          )}
+        </>
+      )}
+    </div>
+  )
 }
 
 export default function Dashboard() {
@@ -61,7 +265,7 @@ export default function Dashboard() {
 
       return () => clearTimeout(startTimer)
     }
-  }, [loading, client])
+  }, [loading, client?.wedding_date])
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data: { session } }) => {
@@ -115,6 +319,11 @@ export default function Dashboard() {
   async function handleSignOut() {
     await supabase.auth.signOut()
     router.push('/portal/login')
+  }
+
+  async function getToken() {
+    const { data: { session } } = await supabase.auth.getSession()
+    return session?.access_token || null
   }
 
   if (loading) {
@@ -352,6 +561,16 @@ export default function Dashboard() {
                 {plannerComplete ? 'Review Music Planner' : planner ? 'Continue Music Planner →' : 'Start Music Planner →'}
               </button>
             </div>
+
+            {/* ── 🎤 Rehearsal (hidden once the event has passed) ── */}
+            {(days === null || days >= 0) && (
+              <RehearsalCard
+                client={client}
+                days={days}
+                onClientUpdate={setClient}
+                getToken={getToken}
+              />
+            )}
 
             {/* ── 💍 Wedding Planning Tools (new) ── */}
             <button
