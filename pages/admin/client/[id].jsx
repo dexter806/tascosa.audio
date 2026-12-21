@@ -9,6 +9,7 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
+import RehearsalAdmin from '../../../components/RehearsalAdmin'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -303,6 +304,18 @@ export default function AdminClientDetail() {
     if (!error) router.push('/admin')
   }
 
+  // Called by the Rehearsal card after approve / decline / mark paid / reset.
+  // Also refreshes the billing boxes so "Save Changes" can't overwrite the new totals with old ones.
+  function handleRehearsalChange(row) {
+    setClient(row)
+    setAdminForm(p => ({
+      ...p,
+      total_contract: row.total_contract || '',
+      total_paid: row.total_paid || '',
+      balance_due: row.balance_due || '',
+    }))
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-neutral-950 flex items-center justify-center">
@@ -365,6 +378,18 @@ export default function AdminClientDetail() {
                 {client.package && (
                   <span className="text-xs px-3 py-1.5 rounded-full font-bold bg-tascosa-orange/10 text-tascosa-orange">
                     {client.package}
+                  </span>
+                )}
+                {client.rehearsal_status === 'requested' && (
+                  <span className="text-xs px-3 py-1.5 rounded-full font-bold bg-yellow-400/20 text-yellow-300">
+                    🎤 Rehearsal request
+                  </span>
+                )}
+                {client.rehearsal_status === 'confirmed' && (
+                  <span className={`text-xs px-3 py-1.5 rounded-full font-bold ${
+                    client.rehearsal_paid ? 'bg-emerald-400/10 text-emerald-400' : 'bg-tascosa-orange/10 text-tascosa-orange'
+                  }`}>
+                    🎤 Rehearsal {client.rehearsal_paid ? 'paid' : 'unpaid'}
                   </span>
                 )}
                 {!client.user_id && (
@@ -538,6 +563,9 @@ export default function AdminClientDetail() {
 
                 </div>
               </SectionCard>
+
+              {/* Rehearsal */}
+              <RehearsalAdmin client={client} onChange={handleRehearsalChange} />
 
               {/* Intro notes */}
               {planner && (
@@ -883,6 +911,16 @@ export default function AdminClientDetail() {
                     <span className="text-neutral-400">Package</span>
                     <span className="text-white font-medium">{client.package || '—'}</span>
                   </div>
+                  {client.rehearsal_status && client.rehearsal_status !== 'none' && (
+                    <div className="flex justify-between gap-4 py-2 border-t border-neutral-800">
+                      <span className="text-neutral-400">Rehearsal</span>
+                      <span className="text-white font-medium text-right">
+                        {client.rehearsal_status === 'requested' && 'Requested, waiting on us'}
+                        {client.rehearsal_status === 'declined' && 'Time not available'}
+                        {client.rehearsal_status === 'confirmed' && `${formatDate(client.rehearsal_date)} · ${formatTime(client.rehearsal_time)}${client.rehearsal_paid ? ' (paid)' : ' (payment due)'}`}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 
